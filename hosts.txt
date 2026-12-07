@@ -1,5 +1,5 @@
 # SK/CZ Fake news blocklist
-# Updated: Sun Dec  6 12:43:46 UTC 2026
+# Updated: Mon Dec  7 14:24:57 UTC 2026
 # Source: https://konspiratori.sk/static/lists/zoznam_bez_score.txt
 
 0.0.0.0 vigilantcitizen.com
