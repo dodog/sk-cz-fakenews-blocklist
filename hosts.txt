@@ -1,5 +1,5 @@
 # SK/CZ Fake news blocklist
-# Updated: Tue Dec  8 14:59:37 UTC 2026
+# Updated: Wed Dec  9 17:28:32 UTC 2026
 # Source: https://konspiratori.sk/static/lists/zoznam_bez_score.txt
 
 0.0.0.0 vigilantcitizen.com
@@ -294,6 +294,7 @@
 0.0.0.0 christianitas.sk
 0.0.0.0 dennikn.news
 0.0.0.0 magazin1.sk
+0.0.0.0 tvorba.net
 0.0.0.0 koalafeed.com
 0.0.0.0 slovensky-vecernik.sk
 0.0.0.0 gancovky.sk
