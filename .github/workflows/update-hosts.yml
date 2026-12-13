@@ -16,22 +16,51 @@ jobs:
         
       - name: Download and create hosts file
         run: |
-          # Create headers for the hosts file
-          echo "# SK/CZ Fake news blocklist" > hosts.txt
-          echo "# Updated: $(date)" >> hosts.txt
-          echo "# Source: https://konspiratori.sk/static/lists/zoznam_bez_score.txt" >> hosts.txt
-          echo "" >> hosts.txt
-          
-          # Download and format
-          curl -s --fail https://konspiratori.sk/static/lists/zoznam_bez_score.txt | \
-          while IFS= read -r domain; do
-            [ -n "$domain" ] && echo "0.0.0.0 $domain"
-          done >> hosts.txt
-          
-          # Show result
-          echo "Created hosts.txt with $(wc -l < hosts.txt) total lines"
-          echo "First few entries:"
-          head -5 hosts.txt
+          set -euo pipefail
+          export LC_ALL=C
+
+          SOURCES=(
+            "https://konspiratori.sk/static/lists/zoznam_bez_score.txt"
+            "https://nelez.cz/csv.php"
+          )
+          tmp=$(mktemp -d)
+
+          # One domain per line: drop CR, BOM, quotes, "(123*)" notes,
+          # spaces, http(s):// and a trailing slash, then lowercase.
+          # Anything that is not a plain domain (e.g. has a path) is skipped.
+          normalize() {
+            sed -E 's/\r//g; s/^\xEF\xBB\xBF//; s/"//g; s/\(.*$//; s/^[[:space:]]+//; s/[[:space:]]+$//; s#^[Hh][Tt][Tt][Pp][Ss]?://##; s#/$##' "$1" |
+              tr '[:upper:]' '[:lower:]' |
+              { grep -E '^([a-z0-9_-]+\.)+[a-z][a-z0-9-]+$' || true; }
+          }
+
+          for i in "${!SOURCES[@]}"; do
+            url="${SOURCES[$i]}"
+            curl -fsSL --retry 3 --max-time 60 "$url" -o "$tmp/raw$i"
+            normalize "$tmp/raw$i" > "$tmp/list$i"
+            count=$(wc -l < "$tmp/list$i")
+            echo "$url: $count domains"
+            # Stop if a source is empty or returns something unexpected
+            if [ "$count" -lt 10 ]; then
+              echo "::error::Too few domains from $url"
+              exit 1
+            fi
+          done
+
+          # Merge and remove duplicates
+          sort -u "$tmp"/list* > "$tmp/merged"
+
+          {
+            echo "# SK/CZ Fake news blocklist"
+            echo "# Updated: $(date)"
+            for url in "${SOURCES[@]}"; do
+              echo "# Source: $url"
+            done
+            echo ""
+            sed 's/^/0.0.0.0 /' "$tmp/merged"
+          } > hosts.txt
+
+          echo "Created hosts.txt with $(wc -l < "$tmp/merged") unique domains"
       
       - name: Commit and push
         run: |
