@@ -29,7 +29,7 @@ jobs:
           # spaces, http(s):// and a trailing slash, then lowercase.
           # Anything that is not a plain domain (e.g. has a path) is skipped.
           normalize() {
-            sed -E 's/\r//g; s/^\xEF\xBB\xBF//; s/"//g; s/\(.*$//; s/^[[:space:]]+//; s/[[:space:]]+$//; s#^[Hh][Tt][Tt][Pp][Ss]?://##; s#/$##' "$1" |
+            sed -E 's/\r//g; s/^\xEF\xBB\xBF//; s/"//g; s/\(.*$//; s/^[[:space:]]+//; s/[[:space:]]+$//; s#^[Hh][Tt][Tt][Pp][Ss]?://##; s#/$##; s#^([Vv]oiceofeurope\.com)/cs$#\1#' "$1" |
               tr '[:upper:]' '[:lower:]' |
               { grep -E '^([a-z0-9_-]+\.)+[a-z][a-z0-9-]+$' || true; }
           }
