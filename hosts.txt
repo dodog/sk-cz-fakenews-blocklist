@@ -1,5 +1,5 @@
 # SK/CZ Fake news blocklist
-# Updated: Sun Dec 13 12:37:25 UTC 2026
+# Updated: Sun Dec 13 13:21:12 UTC 2026
 # Source: https://konspiratori.sk/static/lists/zoznam_bez_score.txt
 # Source: https://nelez.cz/csv.php
 
@@ -369,6 +369,7 @@
 0.0.0.0 vlkovobloguje.wordpress.com
 0.0.0.0 vmagazin.sk
 0.0.0.0 vmarkus.sk
+0.0.0.0 voiceofeurope.com
 0.0.0.0 volnazona.com
 0.0.0.0 volnyblog.news
 0.0.0.0 voxpopuliblog.cz
